@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau de bord Agricole</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+        th { background-color: #4CAF50; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        canvas { max-width: 100%; }
+    </style>
+</head>
+<body>
+
+<h1>Tableau de bord Agricole</h1>
+<button onclick="connect()">Se connecter</button>
+
+<h2>Mesures en temps réel</h2>
+<table id="mesuresTable">
+    <thead>
+    <tr>
+        <th>Horodatage</th>
+        <th>Température (°C)</th>
+        <th>Humidité (%)</th>
+        <th>Luminosité (lux)</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- Les mesures apparaîtront ici -->
+    </tbody>
+</table>
+
+<h2>Graphique en temps réel</h2>
+<canvas id="chartMesures" height="150"></canvas>
+
+<script>
+    let stompClient = null;
+    const maxPoints = 10; // nombre de points affichés sur le graphique
+    const labels = [];
+    const tempData = [];
+    const humData = [];
+    const lumData = [];
+
+    const ctx = document.getElementById('chartMesures').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                { label: 'Température (°C)', data: tempData, borderColor: 'red', fill: false },
+                { label: 'Humidité (%)', data: humData, borderColor: 'blue', fill: false },
+                { label: 'Luminosité (lux)', data: lumData, borderColor: 'orange', fill: false }
+            ]
+        },
+        options: { responsive: true, animation: false }
+    });
+
+    function connect() {
+        const socket = new SockJS("http://localhost:8086/ws");
+        stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, function(frame) {
+            console.log("Connecté : " + frame);
+
+            stompClient.subscribe("/topic/alertes", function(message) {
+                const msg = message.body;
+                // Exemple de message : [2025-08-20T02:44:43] Temp: 16,6°C, Hum: 68,5%, Lum: 20,6 lux
+                const regex = /\[(.*?)\] Temp: ([\d.,]+)°C, Hum: ([\d.,]+)%, Lum: ([\d.,]+) lux/;
+                const match = msg.match(regex);
+                if(match){
+                    const timestamp = match[1];
+                    const temp = parseFloat(match[2].replace(',', '.'));
+                    const hum = parseFloat(match[3].replace(',', '.'));
+                    const lum = parseFloat(match[4].replace(',', '.'));
+
+                    // Ajouter au tableau
+                    const tbody = document.querySelector("#mesuresTable tbody");
+                    const row = document.createElement("tr");
+                    row.innerHTML = `<td>${timestamp}</td><td>${temp}</td><td>${hum}</td><td>${lum}</td>`;
+                    tbody.prepend(row);
+
+                    // Mettre à jour le graphique
+                    labels.push(timestamp);
+                    tempData.push(temp);
+                    humData.push(hum);
+                    lumData.push(lum);
+
+                    if(labels.length > maxPoints){
+                        labels.shift();
+                        tempData.shift();
+                        humData.shift();
+                        lumData.shift();
+                    }
+
+                    chart.update();
+                }
+            });
+        });
+    }
+</script>
+
+</body>
+</html>

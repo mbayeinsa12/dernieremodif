@@ -2,7 +2,6 @@ package com.pagam.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -16,17 +15,46 @@ public class Commande {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     private Utilisateur acheteur;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     private Produit produit;
 
-    private int quantite;
+    private Integer quantite;
 
     private double prixTotal;
 
+    private double prixUnitaire; // ✅ conserver le prix du produit au moment de la commande
+
     private LocalDateTime dateCommande;
 
-    private String statut;  // EX: PENDING, CONFIRMED, DELIVERED
+    @Enumerated(EnumType.STRING)
+    private StatutCommande statut;
+
+    // ✅ Avant insertion en base
+    @PrePersist
+    protected void onCreate() {
+        if (dateCommande == null) {
+            dateCommande = LocalDateTime.now();
+        }
+        if (produit != null) {
+            prixUnitaire = produit.getPrix(); // sauvegarde le prix du produit
+        }
+        calculerPrixTotal();
+    }
+
+    // ✅ Avant mise à jour en base
+    @PreUpdate
+    protected void onUpdate() {
+        if (dateCommande == null) {
+            dateCommande = LocalDateTime.now();
+        }
+        calculerPrixTotal();
+    }
+
+    // ✅ Recalcul du prix total
+    public void calculerPrixTotal() {
+        this.prixTotal = prixUnitaire * quantite;
+    }
 }

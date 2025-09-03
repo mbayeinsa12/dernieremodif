@@ -1,3 +1,4 @@
+// AuthResponse.java
 package com.pagam.dto;
 
 import lombok.AllArgsConstructor;

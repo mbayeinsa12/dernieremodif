@@ -1,13 +1,19 @@
 package com.pagam.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString(exclude = {"producteur", "commandes"})
+@EqualsAndHashCode(exclude = {"producteur", "commandes"})
 public class Produit {
 
     @Id
@@ -15,13 +21,16 @@ public class Produit {
     private Long id;
 
     private String nom;
-
-    private String description;
-
-    private double prix;
-
+    private Double prix;
     private int quantite;
 
-    @ManyToOne
-    private Utilisateur producteur;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "producteur_id")
+    @JsonIgnoreProperties("produits") // évite la sérialisation infinie JSON
+    private Producteur producteur;
+
+    // ✅ Ajout relation avec Commande
+    @OneToMany(mappedBy = "produit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties("produit") // évite la boucle infinie Produit → Commande → Produit
+    private List<Commande> commandes = new ArrayList<>();
 }

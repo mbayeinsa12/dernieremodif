@@ -1,32 +1,23 @@
 package com.pagam.controller;
 
-import com.pagam.entity.Capteur;
-import com.pagam.entity.Mesure;
 import com.pagam.service.CapteurService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-import java.util.List;
-
-@RestController
-@RequestMapping("/api/capteurs")
+@Controller
+@RequestMapping("/capteurs")
 @RequiredArgsConstructor
 public class CapteurController {
 
-    private final CapteurService service;
-
-    @PostMapping("/ajouter")
-    public Capteur ajouter(@RequestBody Capteur capteur) {
-        return service.ajouterCapteur(capteur);
-    }
+    private final CapteurService capteurService;
 
     @GetMapping
-    public List<Capteur> lister() {
-        return service.tousLesCapteurs();
-    }
-
-    @GetMapping("/{id}/mesures")
-    public List<Mesure> mesures(@PathVariable Long id) {
-        return service.getDernieresMesures(id);
+    public String dashboardCapteurs(Model model) {
+        // Pré-remplir la liste des capteurs côté serveur
+        model.addAttribute("capteurs", capteurService.tousLesCapteurs());
+        return "capteurs/capteur"; // Thymeleaf rendra /templates/capteurs.html
     }
 }

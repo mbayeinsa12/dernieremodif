@@ -1,17 +1,12 @@
 package com.pagam.security;
 
-import com.pagam.repository.UtilisateurRepository;
-//import com.pagam.service.CustomDetailService;
-import com.pagam.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.*;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.web.builders.*;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -21,25 +16,39 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtAuthFilter jwtFilter;
-    private final CustomUserDetailsService userDetailsService;
+    private final JwtFilter jwtFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
+        http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**", "/h2-console/**", "/api/alertes/**").permitAll()
+                        // Autoriser le front, ressources statiques, H2 console et endpoints publics
+                        .requestMatchers(
+                                "/", "/index.html",
+                                "/templates/fragments/**",
+                                "/alertes",
+                                "/utilisateurs/**","/producteurs/**","/produits/**","/commandes/**",
+                                "/favicon.ico","/capteurs/**","/simulations/**",
+                                "/css/**", "/js/**", "/images/**",
+                                "/ws/**",
+                                "/api/capteurs/**", "/api/utilisateurs/**",
+                                "/api/auth/**", "/auth/**",
+                                "/h2-console/**",
+                                "/api/alertes/**", "/api/produits/**",
+                                "/api/producteurs/**", "/api/commandes/**"
+                        ).permitAll()
+                        // Tout le reste nécessite authentification
                         .anyRequest().authenticated()
                 )
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
+                // Session stateless pour JWT
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // Ajouter le filtre JWT avant UsernamePasswordAuthenticationFilter
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .headers(headers -> headers
-                        .frameOptions(frame -> frame.disable())
-                )
-                .build();
+                // Autoriser H2 console en mode iframe
+                .headers(headers -> headers.frameOptions(frame -> frame.disable()));
+
+        return http.build();
     }
 
     @Bean
@@ -48,18 +57,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(userDetailsService);
-        provider.setPasswordEncoder(passwordEncoder());
-        return provider;
-    }
-
-    @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 }
-
-
-

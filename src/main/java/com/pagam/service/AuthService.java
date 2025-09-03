@@ -1,11 +1,14 @@
 package com.pagam.service;
 
-import com.pagam.dto.*;
+import com.pagam.dto.AuthRequest;
+import com.pagam.dto.AuthResponse;
+import com.pagam.dto.RegisterRequest;
 import com.pagam.entity.Utilisateur;
 import com.pagam.repository.UtilisateurRepository;
 import com.pagam.security.JwtService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.*;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +33,12 @@ public class AuthService {
     }
 
     public AuthResponse login(AuthRequest req) {
-        authManager.authenticate(new UsernamePasswordAuthenticationToken(req.getEmail(), req.getMotDePasse()));
+        authManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        req.getEmail(),
+                        req.getPassword()
+                )
+        );
         return new AuthResponse(jwtService.generateToken(req.getEmail()));
     }
 }

@@ -1,12 +1,14 @@
 package com.pagam.controller;
 
-import com.pagam.dto.*;
+import com.pagam.dto.AuthRequest;
+import com.pagam.dto.AuthResponse;
+import com.pagam.dto.RegisterRequest;
 import com.pagam.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
 

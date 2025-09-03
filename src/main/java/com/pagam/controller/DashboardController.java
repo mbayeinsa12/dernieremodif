@@ -26,7 +26,7 @@ public class DashboardController {
         model.addAttribute("capteurs", capteurs);
         model.addAttribute("alertSeuil", (AlertSeuilFunction) capteurService::estAlerte);
         model.addAttribute("alertes", alerteService.getToutes());
-        return "dashboard";
+        return "dashboard/dashboard";
     }
 
     @GetMapping("/alertes")
@@ -37,7 +37,7 @@ public class DashboardController {
 
         model.addAttribute("alertes", alertes);
         model.addAttribute("selectedType", type);
-        return "alertes";
+        return "dashboard/alertes";
     }
 
     @FunctionalInterface

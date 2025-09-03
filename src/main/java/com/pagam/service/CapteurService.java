@@ -4,96 +4,66 @@ import com.pagam.entity.Capteur;
 import com.pagam.entity.Mesure;
 import com.pagam.repository.CapteurRepository;
 import com.pagam.repository.MesureRepository;
+import com.pagam.service.WebSocketAlerteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Random;
+import java.util.Map;
 
-@Service
 @RequiredArgsConstructor
+@Service
 public class CapteurService {
 
-    private final CapteurRepository capteurRepo;
-    private final MesureRepository mesureRepo;
-    private final Random random = new Random();
-    private final NotificationService notificationService;
-    private final AlerteService alerteService;
+    private final WebSocketAlerteService wsAlerteService;
+    private final CapteurRepository capteurRepository;
+    private final MesureRepository mesureRepository;
 
-
-    public Capteur ajouterCapteur(Capteur capteur) {
-        return capteurRepo.save(capteur);
-    }
-
-    public List<Capteur> tousLesCapteurs() {
-        return capteurRepo.findAll();
-    }
-
-    public List<Mesure> getDernieresMesures(Long capteurId) {
-        return mesureRepo.findTop10ByCapteurIdOrderByTimestampDesc(capteurId);
-    }
-
-
-    // Simulation de mesures toutes les 15 minutes
     @Scheduled(fixedRate = 15 * 60 * 1000)
     public void simulerMesures() {
-        List<Capteur> capteurs = capteurRepo.findAll();
+        List<Capteur> capteurs = capteurRepository.findAll();
         for (Capteur c : capteurs) {
-            double valeur = genererValeur(c.getType());
-            Mesure m = Mesure.builder()
-                    .capteur(c)
-                    .valeur(valeur)
-                    .timestamp(LocalDateTime.now())
-                    .build();
-            mesureRepo.save(m);
+            double temperature = 25 + Math.random() * 10;
+            double humidite = 60 + Math.random() * 20;
+            double luminosite = 400 + Math.random() * 100;
 
-            if (alerte(valeur, c.getType())) {
-                String alertMsg = "⚠️ Alerte capteur " + c.getReference() +
-                        " (" + c.getType() + ") valeur: " + valeur;
-                System.out.println(alertMsg);
-                notificationService.envoyerAlerte(alertMsg);
-            }
-            String alertMsg = "⚠️ Capteur " + c.getReference() + " (" + c.getType() + ") valeur: " + valeur;
-            notificationService.envoyerAlerte(alertMsg);
+            String niveauAlerte;
+            String message;
+            if(temperature > 30) { niveauAlerte = "🔴"; message = "Température élevée"; }
+            else { niveauAlerte = "🟢"; message = "Tout va bien"; }
 
-            EmailService emailService = null;
-            emailService.envoyerAlerteEmail(
-                    "destinataire@example.com", "Alerte Capteur " + c.getReference(), alertMsg
+            Map<String, Object> payload = Map.of(
+                    "id", c.getId(),
+                    "alerte", niveauAlerte,
+                    "temperature", temperature,
+                    "humidite", humidite,
+                    "luminosite", luminosite,
+                    "message", message,
+                    "localisation", c.getLocalisation()
             );
 
-// ➕ Enregistrer dans base
-            alerteService.enregistrer(alertMsg, c.getType(), c.getReference(), c.getLocalisation(), valeur);
-
-
+            // Envoyer au front
+            wsAlerteService.envoyerAlerte(payload);
         }
     }
 
-    private double genererValeur(String type) {
-        return switch (type) {
-            case "SOL" -> 30 + random.nextDouble() * 40;  // Exemple 30-70%
-            case "HUMIDITE" -> 40 + random.nextDouble() * 40; // 40-80%
-            case "TEMP" -> 15 + random.nextDouble() * 20; // 15-35°C
-            default -> 0;
-        };
+    public List<Capteur> tousLesCapteurs() {
+        return capteurRepository.findAll();
+
     }
 
-    private boolean alerte(double valeur, String type) {
-        return switch (type) {
-            case "SOL" -> valeur < 40;  // trop sec
-            case "HUMIDITE" -> valeur < 45 || valeur > 75;
-            case "TEMP" -> valeur > 30;
-            default -> false;
-        };
+    public List<Mesure> getDernieresMesures(Long capteurId) {
+        // Récupère les 10 dernières mesures du capteur triées par horodatage décroissant
+        return mesureRepository.findTop10ByCapteurIdOrderByHorodatageDesc(capteurId);
     }
+
     public boolean estAlerte(double valeur, String type) {
         return switch (type) {
-            case "SOL" -> valeur < 40;
-            case "HUMIDITE" -> valeur < 45 || valeur > 75;
-            case "TEMP" -> valeur > 30;
-            default -> false;
+            case "SOL" -> valeur < 40;                      // trop sec
+            case "HUMIDITE" -> valeur < 45 || valeur > 75; // trop sec ou trop humide
+            case "TEMP" -> valeur > 30;                     // trop chaud
+            default -> false;                               // pas d'alerte pour les autres types
         };
     }
-    
 }

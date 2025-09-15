@@ -7,6 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/utilisateurs")
@@ -73,5 +74,16 @@ public class UtilisateurController {
     public String supprimerUtilisateur(@PathVariable Long id) {
         utilisateurRepository.deleteById(id);
         return "redirect:/utilisateurs";
+    }
+
+    // === Détail ===
+    @GetMapping("/detail/{id}")
+    public String detailUtilisateur(@PathVariable Long id, Model model) {
+        Optional<Utilisateur> optionalUtilisateur = utilisateurRepository.findById(id);
+        if (optionalUtilisateur.isEmpty()) {
+            return "redirect:/utilisateurs"; // si non trouvé, retour à la liste
+        }
+        model.addAttribute("utilisateur", optionalUtilisateur.get());
+        return "utilisateurs/detail-utilisateur"; // fichier detail-utilisateur.html
     }
 }

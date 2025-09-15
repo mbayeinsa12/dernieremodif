@@ -11,8 +11,9 @@ import java.time.format.DateTimeFormatter;
 @AllArgsConstructor
 @Entity
 public class Mesure {
+
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne
@@ -21,19 +22,25 @@ public class Mesure {
     private double temperature;
     private double humidite;
     private double luminosite;
+    private double valeur; // la mesure réelle
 
-    private String horodatage;  // stocke date/heure
     private int besoinEau;
 
-    // Avant que la mesure ne soit persistée, remplir horodatage si vide
+    private String horodatage;         // Stocke date/heure formatée
+    private LocalDateTime dateMesure;  // Stocke date/heure réelle pour tri
+
     @PrePersist
     public void prePersist() {
+        if (dateMesure == null) {
+            dateMesure = LocalDateTime.now();
+        }
         if (horodatage == null || horodatage.isEmpty()) {
-            horodatage = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+            horodatage = dateMesure.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
         }
     }
 
     public String getTimestamp() {
         return horodatage;
     }
+
 }

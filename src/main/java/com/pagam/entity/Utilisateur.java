@@ -17,6 +17,7 @@ public class Utilisateur {
     private String nom;
     private String email;
     private String motDePasse;
+    private String photo;
 
     @Enumerated(EnumType.STRING)
     private Role role;

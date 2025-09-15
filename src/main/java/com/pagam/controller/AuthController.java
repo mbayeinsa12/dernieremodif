@@ -1,26 +1,28 @@
+
 package com.pagam.controller;
 
 import com.pagam.dto.AuthRequest;
 import com.pagam.dto.AuthResponse;
-import com.pagam.dto.RegisterRequest;
 import com.pagam.service.AuthService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
-@RequestMapping("/api/auth")
+@Controller
 @RequiredArgsConstructor
+@RequestMapping("/auth")
 public class AuthController {
 
-    private final AuthService service;
+    private final AuthService authService;
 
-    @PostMapping("/register")
-    public AuthResponse register(@RequestBody RegisterRequest req) {
-        return service.register(req);
+    @GetMapping("/login")
+    public String showLoginPage() {
+        return "login";
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@RequestBody AuthRequest req) {
-        return service.login(req);
+    @ResponseBody
+    public AuthResponse login(@RequestBody AuthRequest request) {
+        return authService.login(request);
     }
 }

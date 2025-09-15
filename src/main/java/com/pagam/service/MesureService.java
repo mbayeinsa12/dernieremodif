@@ -2,27 +2,44 @@ package com.pagam.service;
 
 import com.pagam.entity.Capteur;
 import com.pagam.entity.Mesure;
-import lombok.RequiredArgsConstructor;
+import com.pagam.repository.MesureRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
-@RequiredArgsConstructor
 public class MesureService {
 
-    private final WebSocketService webSocketService;
+    private final MesureRepository mesureRepository;
 
-    public void enregistrerMesure(Capteur capteur, Mesure mesure) {
-        // calcul alerte selon conditions
-        String alerte = "🟢";
-        if(mesure.getTemperature() > 30) alerte = "🟡";
-        if(mesure.getTemperature() > 40) alerte = "🔴";
+    public MesureService(MesureRepository mesureRepository) {
+        this.mesureRepository = mesureRepository;
+    }
 
-        String messageML = "Mesure reçue"; // peut venir d'un traitement ML
+    // Récupérer les 5 dernières mesures d’un capteur
+    public List<Mesure> getDernieresMesures(Long capteurId) {
+        return mesureRepository.findTop5ByCapteur_IdOrderByDateMesureDesc(capteurId);
+    }
 
-        // envoyer via WebSocket
-        webSocketService.envoyerMesure(capteur, mesure, alerte, messageML);
+    // Calculer la moyenne des valeurs d’un capteur
+    public Double calculerMoyenne(Capteur capteur) {
+        List<Mesure> mesures = mesureRepository.findByCapteur(capteur);
+        if (mesures.isEmpty()) {
+            return 0.0;
+        }
+        double somme = mesures.stream()
+                .mapToDouble(Mesure::getValeur)
+                .sum();
+        return somme / mesures.size();
+    }
 
-        // persister la mesure en base si besoin
-        // mesureRepository.save(mesure);
+    // Ajouter une nouvelle mesure
+    public Mesure ajouterMesure(Mesure mesure) {
+        return mesureRepository.save(mesure);
+    }
+
+    // Récupérer toutes les mesures d’un capteur, triées par dateMesure décroissante
+    public List<Mesure> getMesuresParCapteur(Long capteurId) {
+        return mesureRepository.findByCapteurIdOrderByDateMesureDesc(capteurId);
     }
 }

@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
-
 @Controller
 @RequiredArgsConstructor
 public class DashboardController {
@@ -34,10 +33,9 @@ public class DashboardController {
         List<Alerte> alertes = (type == null || type.isEmpty()) ?
                 alerteService.getToutes() :
                 alerteService.getParType(type);
-
         model.addAttribute("alertes", alertes);
         model.addAttribute("selectedType", type);
-        return "dashboard/alertes";
+        return "alertes/alerte";
     }
 
     @FunctionalInterface
@@ -45,3 +43,4 @@ public class DashboardController {
         boolean apply(double valeur, String type);
     }
 }
+

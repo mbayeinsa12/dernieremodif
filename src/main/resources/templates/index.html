@@ -1,213 +1,338 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Général</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Agricole</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
     <style>
-        body { background-color: #f8f9fa; }
-        .card-header { font-weight: bold; font-size: 1.2rem; }
-        .badge-role { font-size: 0.9rem; }
+      body {
+        background: linear-gradient(120deg, #e8f5e9 0%, #f8f9fa 100%);
+        min-height: 100vh;
+      }
+      .navbar-agri {
+        background: linear-gradient(90deg, #388e3c 60%, #8bc34a 100%);
+      }
+      .navbar-brand img {
+        height: 40px;
+        margin-right: 10px;
+      }
+      .agri-header {
+        background: url("static/agriculture1.jpeg") center/cover no-repeat;
+        min-height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 16px rgba(56, 142, 60, 0.15);
+      }
+      .agri-header h1 {
+        color: #fff;
+        text-shadow: 1px 1px 8px #388e3c;
+        font-size: 2.5rem;
+      }
+      .card-header {
+        font-weight: bold;
+        font-size: 1.2rem;
+      }
+      .badge-role {
+        font-size: 0.9rem;
+      }
+      .card {
+        border-radius: 1rem;
+      }
+      .table th,
+      .table td {
+        vertical-align: middle;
+      }
+      .icon-agri {
+        color: #388e3c;
+        margin-right: 8px;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
+    <!-- Header / Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+          <i class="fas fa-seedling me-2"></i>AgriPlateforme
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" th:href="@{/}"><i class="fas fa-home"></i> Accueil</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/produits}"><i class="fas fa-carrot"></i> Produits</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/capteurs}"><i class="fas fa-microchip"></i> Capteurs</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/producteurs}"><i class="fas fa-tractor"></i> Producteurs</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/utilisateurs}"><i class="fas fa-users"></i> Utilisateurs</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/dashboard}"><i class="fas fa-tachometer-alt"></i> Tableau de bord</a>
+            </li>
+          </ul>
+          <button class="btn btn-outline-light ms-3" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Se déconnecter
+          </button>
+        </div>
+      </div>
+    </nav>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="#">Dashboard</a>
-        <button class="btn btn-outline-light ms-auto" id="logoutBtn">Se déconnecter</button>
-    </div>
-</nav>
+    <div class="container my-4">
+      <div class="agri-header">
+        <h1>
+          <i class="fas fa-tractor icon-agri"></i> Plateforme Agricole Intelligente
+        </h1>
+      </div>
 
-<div class="container my-5">
-    <div class="text-center mb-4">
-        <h1 id="welcomeMsg">Bienvenue</h1>
+      <div class="text-center mb-4">
+        <h2 id="welcomeMsg">Bienvenue</h2>
         <p id="roleMsg">Vous êtes connecté(e).</p>
-    </div>
+      </div>
 
-    <!-- Sections -->
-    <div id="adminSection" class="d-none">
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-primary text-white">Liste des Utilisateurs</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover align-middle mb-0" id="usersTable">
-                        <thead class="table-light">
-                        <tr><th>ID</th><th>Nom</th><th>Email</th><th>Rôle</th></tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
+      <!-- ...existing code... -->
+            <div class="table-responsive">
+              <table
+                class="table table-striped table-hover mb-0"
+                id="produitsTable"
+              >
+                <thead class="table-success">
+                  <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Prix (FCFA)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
             </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <div id="agriculteurSection" class="d-none">
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-success text-white">Liste des Produits</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover mb-0" id="produitsTable">
-                        <thead class="table-light">
-                        <tr><th>ID</th><th>Nom</th><th>Prix (FCFA)</th></tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
+      <div id="acheteurSection" class="d-none">
+        <div class="card mb-4 shadow-sm border-info">
+          <div class="card-header bg-info text-white">
+            <i class="fas fa-shopping-basket icon-agri"></i>Liste des Commandes
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table
+                class="table table-striped table-hover mb-0"
+                id="commandesTable"
+              >
+                <thead class="table-info">
+                  <tr>
+                    <th>ID</th>
+                    <th>Produit</th>
+                    <th>Quantité</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
             </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <div id="acheteurSection" class="d-none">
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-info text-white">Liste des Commandes</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover mb-0" id="commandesTable">
-                        <thead class="table-light">
-                        <tr><th>ID</th><th>Produit</th><th>Quantité</th></tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
+      <div id="decideurSection" class="d-none">
+        <div class="card mb-4 shadow-sm border-warning">
+          <div class="card-header bg-warning text-dark">
+            <i class="fas fa-bell icon-agri"></i>Liste des Alertes
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table
+                class="table table-striped table-hover mb-0"
+                id="alertesTable"
+              >
+                <thead class="table-warning">
+                  <tr>
+                    <th>ID</th>
+                    <th>Message</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
             </div>
+          </div>
         </div>
+      </div>
     </div>
 
-    <div id="decideurSection" class="d-none">
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header bg-warning text-dark">Liste des Alertes</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover mb-0" id="alertesTable">
-                        <thead class="table-light">
-                        <tr><th>ID</th><th>Message</th><th>Date</th></tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+    <script>
+      const API_BASE = "http://localhost:8086/api";
+      const token = localStorage.getItem("token");
+      const role = localStorage.getItem("role");
 
-<script>
-    const API_BASE = "http://localhost:8086/api";
-    const token = localStorage.getItem("token");
-    const role = localStorage.getItem("role");
-
-    if (!token || !role) {
+      if (!token || !role) {
         alert("Veuillez vous connecter !");
-        window.location.href = "login.html";
-    }
+        window.location.href = "/auth/login";
+      }
 
-    const welcomeMsg = document.getElementById("welcomeMsg");
-    const roleMsg = document.getElementById("roleMsg");
+      const welcomeMsg = document.getElementById("welcomeMsg");
+      const roleMsg = document.getElementById("roleMsg");
 
-    function badgeClass(r) {
-        switch(r) {
-            case "ADMIN": return "badge bg-danger badge-role";
-            case "AGRICULTEUR": return "badge bg-success badge-role";
-            case "ACHETEUR": return "badge bg-primary badge-role";
-            case "DECIDEUR": return "badge bg-warning text-dark badge-role";
-            default: return "badge bg-secondary badge-role";
+      function badgeClass(r) {
+        switch (r) {
+          case "ADMIN":
+            return "badge bg-danger badge-role";
+          case "AGRICULTEUR":
+            return "badge bg-success badge-role";
+          case "ACHETEUR":
+            return "badge bg-primary badge-role";
+          case "DECIDEUR":
+            return "badge bg-warning text-dark badge-role";
+          default:
+            return "badge bg-secondary badge-role";
         }
-    }
+      }
 
-    switch(role) {
+      switch (role) {
         case "ADMIN":
-            welcomeMsg.textContent = "Bienvenue ADMIN 🚀";
-            roleMsg.textContent = "Gérez les utilisateurs et ressources.";
-            document.getElementById("adminSection").classList.remove("d-none");
-            loadUsers();
-            break;
+          welcomeMsg.textContent = "Bienvenue ADMIN 🚀";
+          roleMsg.textContent = "Gérez les utilisateurs et ressources.";
+          document.getElementById("adminSection").classList.remove("d-none");
+          loadUsers();
+
+          break;
         case "AGRICULTEUR":
-            welcomeMsg.textContent = "Bienvenue AGRICULTEUR 🌱";
-            roleMsg.textContent = "Gérez vos produits et alertes agricoles.";
-            document.getElementById("agriculteurSection").classList.remove("d-none");
-            loadProduits();
-            break;
+          welcomeMsg.textContent = "Bienvenue AGRICULTEUR 🌱";
+          roleMsg.textContent = "Gérez vos produits et alertes agricoles.";
+          document
+            .getElementById("agriculteurSection")
+            .classList.remove("d-none");
+          loadProduits();
+          break;
         case "ACHETEUR":
-            welcomeMsg.textContent = "Bienvenue ACHETEUR 🛒";
-            roleMsg.textContent = "Consultez les produits et vos commandes.";
-            document.getElementById("acheteurSection").classList.remove("d-none");
-            loadCommandes();
-            break;
+          welcomeMsg.textContent = "Bienvenue ACHETEUR 🛒";
+          roleMsg.textContent = "Consultez les produits et vos commandes.";
+          document.getElementById("acheteurSection").classList.remove("d-none");
+          loadCommandes();
+          break;
         case "DECIDEUR":
-            welcomeMsg.textContent = "Bienvenue DECIDEUR 📊";
-            roleMsg.textContent = "Analysez les alertes et rapports agricoles.";
-            document.getElementById("decideurSection").classList.remove("d-none");
-            loadAlertes();
-            break;
+          welcomeMsg.textContent = "Bienvenue DECIDEUR 📊";
+          roleMsg.textContent = "Analysez les alertes et rapports agricoles.";
+          document.getElementById("decideurSection").classList.remove("d-none");
+          loadAlertes();
+          break;
         default:
-            alert("Rôle inconnu !");
-            localStorage.clear();
-            window.location.href = "login.html";
-    }
+          alert("Rôle inconnu !");
+          localStorage.clear();
+          window.location.href = "/auth/login";
+      }
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
+      document.getElementById("logoutBtn").addEventListener("click", () => {
         localStorage.clear();
-        window.location.href = "login.html";
-    });
+        window.location.href = "/auth/login";
+      });
 
-    async function fetchWithJWT(url) {
-        const res = await fetch(url, { headers: { "Authorization": "Bearer " + token } });
+      async function fetchWithJWT(url) {
+        const res = await fetch(url, {
+          headers: { Authorization: "Bearer " + token },
+        });
         if (!res.ok) throw new Error("Erreur HTTP " + res.status);
         return res.json();
-    }
+      }
 
-    async function loadUsers() {
+      async function loadUsers() {
         try {
-            const users = await fetchWithJWT(`${API_BASE}/utilisateurs`);
-            const tbody = document.querySelector("#usersTable tbody");
-            tbody.innerHTML = "";
-            users.forEach(u => {
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${u.id}</td><td>${u.nom}</td><td>${u.email}</td><td><span class="${badgeClass(u.role)}">${u.role}</span></td>`;
-                tbody.appendChild(tr);
-            });
-        } catch(err){ console.error(err); }
-    }
+          const users = await fetchWithJWT(`${API_BASE}/utilisateurs`);
+          const tbody = document.querySelector("#usersTable tbody");
+          tbody.innerHTML = "";
+          users.forEach((u) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${u.id}</td><td>${u.nom}</td><td>${
+              u.email
+            }</td><td><span class="${badgeClass(u.role)}">${
+              u.role
+            }</span></td>`;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
 
-    async function loadProduits() {
+      async function loadProduits() {
         try {
-            const produits = await fetchWithJWT(`${API_BASE}/produits`);
-            const tbody = document.querySelector("#produitsTable tbody");
-            tbody.innerHTML = "";
-            produits.forEach(p => {
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${p.id}</td><td>${p.nom}</td><td>${p.prix}</td>`;
-                tbody.appendChild(tr);
-            });
-        } catch(err){ console.error(err); }
-    }
+          const produits = await fetchWithJWT(`${API_BASE}/produits`);
+          const tbody = document.querySelector("#produitsTable tbody");
+          tbody.innerHTML = "";
+          produits.forEach((p) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${p.id}</td><td>${p.nom}</td><td>${p.prix}</td>`;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
 
-    async function loadCommandes() {
+      async function loadCommandes() {
         try {
-            const commandes = await fetchWithJWT(`${API_BASE}/commandes`);
-            const tbody = document.querySelector("#commandesTable tbody");
-            tbody.innerHTML = "";
-            commandes.forEach(c => {
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${c.id}</td><td>${c.produit.nom}</td><td>${c.quantite}</td>`;
-                tbody.appendChild(tr);
-            });
-        } catch(err){ console.error(err); }
-    }
+          const commandes = await fetchWithJWT(`${API_BASE}/commandes`);
+          const tbody = document.querySelector("#commandesTable tbody");
+          tbody.innerHTML = "";
+          commandes.forEach((c) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${c.id}</td><td>${c.produit.nom}</td><td>${c.quantite}</td>`;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
 
-    async function loadAlertes() {
+      async function loadAlertes() {
         try {
-            const alertes = await fetchWithJWT(`${API_BASE}/alertes`);
-            const tbody = document.querySelector("#alertesTable tbody");
-            tbody.innerHTML = "";
-            alertes.forEach(a => {
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${a.id}</td><td>${a.message}</td><td>${new Date(a.date).toLocaleString()}</td>`;
-                tbody.appendChild(tr);
-            });
-        } catch(err){ console.error(err); }
-    }
-</script>
-</body>
+          const alertes = await fetchWithJWT(`${API_BASE}/alertes`);
+          const tbody = document.querySelector("#alertesTable tbody");
+          tbody.innerHTML = "";
+          alertes.forEach((a) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${a.id}</td><td>${a.message}</td><td>${new Date(
+              a.date
+            ).toLocaleString()}</td>`;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    </script>
+    <!-- Footer -->
+    <footer class="bg-success text-white text-center py-3 mt-auto shadow-sm">
+      <div class="container">
+        <div class="mb-2">
+          <i class="fas fa-seedling"></i> Plateforme Agricole &copy; 2025
+        </div>
+        <div>
+          <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="text-white"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+    </footer>
+  </body>
 </html>

@@ -1,8 +1,9 @@
 package com.pagam.controller;
 
-import com.pagam.entity.*;
-import com.pagam.service.*;
-import lombok.RequiredArgsConstructor;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -10,9 +11,20 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import com.pagam.entity.Alerte;
+import com.pagam.entity.Capteur;
+import com.pagam.entity.Commande;
+import com.pagam.entity.Mesure;
+import com.pagam.entity.Produit;
+import com.pagam.entity.Role;
+import com.pagam.entity.Utilisateur;
+import com.pagam.service.AlerteService;
+import com.pagam.service.CapteurService;
+import com.pagam.service.CommandeService;
+import com.pagam.service.ProduitService;
+import com.pagam.service.UtilisateurService;
+
+import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
@@ -97,9 +109,7 @@ public class DashboardController {
                 return "dashboard/decideur-home"; // 🚀 Page spéciale DECIDEUR
             }
         }
-
         return "dashboard/dashboard";
     }
-
 
 }

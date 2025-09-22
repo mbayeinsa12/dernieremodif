@@ -29,6 +29,9 @@ public class SimulationService {
         double humidite = 30 + random.nextDouble() * 50;
         double luminosite = random.nextDouble() * 1000;
 
+        /// derniere valeur
+
+
         RestTemplate restTemplate = new RestTemplate();
         String url = "http://localhost:5000/predict";
 

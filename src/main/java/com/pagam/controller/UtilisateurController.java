@@ -1,22 +1,30 @@
 package com.pagam.controller;
 
-import com.pagam.entity.Utilisateur;
-import com.pagam.repository.UtilisateurRepository;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.pagam.entity.Utilisateur;
+import com.pagam.repository.UtilisateurRepository;
 
 @Controller
 @RequestMapping("/utilisateurs")
 public class UtilisateurController {
 
     private final UtilisateurRepository utilisateurRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UtilisateurController(UtilisateurRepository utilisateurRepository) {
+    public UtilisateurController(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder) {
         this.utilisateurRepository = utilisateurRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // Liste des utilisateurs
@@ -36,6 +44,10 @@ public class UtilisateurController {
 
     @PostMapping("/creer")
     public String creerUtilisateur(@ModelAttribute Utilisateur utilisateur) {
+        // Encoder le mot de passe si non vide
+        if (utilisateur.getMotDePasse() != null && !utilisateur.getMotDePasse().isEmpty()) {
+            utilisateur.setMotDePasse(passwordEncoder.encode(utilisateur.getMotDePasse()));
+        }
         utilisateurRepository.save(utilisateur);
         return "redirect:/utilisateurs";
     }
@@ -51,8 +63,13 @@ public class UtilisateurController {
 
     @PostMapping("/modifier/{id}")
     public String modifierUtilisateur(@PathVariable Long id,
-                                      @ModelAttribute Utilisateur utilisateur) {
+            @ModelAttribute Utilisateur utilisateur) {
         utilisateur.setId(id);
+        // Encoder le mot de passe si non vide et non déjà encodé
+        if (utilisateur.getMotDePasse() != null && !utilisateur.getMotDePasse().isEmpty()
+                && !utilisateur.getMotDePasse().startsWith("$2a$")) {
+            utilisateur.setMotDePasse(passwordEncoder.encode(utilisateur.getMotDePasse()));
+        }
         utilisateurRepository.save(utilisateur);
         return "redirect:/utilisateurs";
     }
@@ -68,7 +85,9 @@ public class UtilisateurController {
     @GetMapping("/detail/{id}")
     public String detailUtilisateur(@PathVariable Long id, Model model) {
         Optional<Utilisateur> opt = utilisateurRepository.findById(id);
-        if (opt.isEmpty()) return "redirect:/utilisateurs";
+        if (opt.isEmpty()) {
+            return "redirect:/utilisateurs";
+        }
         model.addAttribute("utilisateur", opt.get());
         return "utilisateurs/detail-utilisateur";
     }

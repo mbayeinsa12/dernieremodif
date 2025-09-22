@@ -1,105 +1,171 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accueil Administrateur</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accueil Administrateur - Plateforme Agricole</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
     <style>
-        body {
-            background-color: #f8f9fa;
-        }
-        .card-header h2 {
-            font-weight: bold;
-        }
-        .badge-role {
-            font-size: 0.9rem;
-            padding: 0.5em 0.7em;
-        }
-        .role-icon {
-            margin-right: 0.3rem;
-        }
-        .filter-btns .btn {
-            margin-right: 0.5rem;
-            margin-bottom: 1rem;
-        }
+      body {
+        background: linear-gradient(120deg, #e8f5e9 0%, #f8f9fa 100%);
+      }
+      .card-header h2 {
+        font-weight: bold;
+      }
+      .badge-role {
+        font-size: 0.9rem;
+        padding: 0.5em 0.7em;
+      }
+      .role-icon {
+        margin-right: 0.3rem;
+      }
+      .filter-btns .btn {
+        margin-right: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .agri-header {
+        background: url("/static/agriculture1.jpeg") center/cover no-repeat;
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 16px rgba(56, 142, 60, 0.15);
+      }
+      .agri-header h1 {
+        color: #fff;
+        text-shadow: 1px 1px 8px #388e3c;
+        font-size: 2.2rem;
+      }
+      .card {
+        border-radius: 1rem;
+      }
+      .icon-agri {
+        color: #388e3c;
+        margin-right: 8px;
+      }
     </style>
-</head>
-<body>
-
-<div class="container my-5" th:if="${#authentication.principal.role == 'ADMIN'}">
-    <div class="card shadow-sm">
+  </head>
+  <body>
+    <div
+      class="container my-5"
+      th:if="${#authentication.principal.role == 'ADMIN'}"
+    >
+      <div class="agri-header mb-4">
+        <h1>
+          <i class="fas fa-tractor icon-agri"></i> Tableau de bord
+          Administrateur
+        </h1>
+      </div>
+      <div class="card shadow-sm border-success">
         <div class="card-header bg-primary text-white text-center">
-            <h2 class="mb-0">Liste des Utilisateurs</h2>
+          <h2 class="mb-0">
+            <i class="fas fa-users icon-agri"></i>Liste des Utilisateurs
+          </h2>
         </div>
         <div class="card-body">
-            <!-- Boutons de filtrage -->
-            <div class="filter-btns text-center mb-3">
-                <button class="btn btn-outline-primary" onclick="filterRole('ALL')">Tous</button>
-                <button class="btn btn-outline-danger" onclick="filterRole('ADMIN')">Admins</button>
-                <button class="btn btn-outline-success" onclick="filterRole('AGRICULTEUR')">Producteurs</button>
-                <button class="btn btn-outline-primary" onclick="filterRole('ACHETEUR')">Acheteurs</button>
-            </div>
+          <!-- Boutons de filtrage -->
+          <div class="filter-btns text-center mb-3">
+            <button class="btn btn-outline-success" onclick="filterRole('ALL')">
+              <i class="fas fa-list"></i> Tous
+            </button>
+            <button
+              class="btn btn-outline-danger"
+              onclick="filterRole('ADMIN')"
+            >
+              <i class="fas fa-user-shield"></i> Admins
+            </button>
+            <button
+              class="btn btn-outline-success"
+              onclick="filterRole('AGRICULTEUR')"
+            >
+              <i class="fas fa-seedling"></i> Producteurs
+            </button>
+            <button
+              class="btn btn-outline-primary"
+              onclick="filterRole('ACHETEUR')"
+            >
+              <i class="fas fa-shopping-basket"></i> Acheteurs
+            </button>
+          </div>
 
-            <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle" id="usersTable">
-                    <thead class="table-light">
-                    <tr>
-                        <th>Nom</th>
-                        <th>Email</th>
-                        <th>Rôle</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="utilisateur : ${utilisateurs}"
-                        th:with="
+          <div class="table-responsive">
+            <table
+              class="table table-striped table-hover align-middle"
+              id="usersTable"
+            >
+              <thead class="table-success">
+                <tr>
+                  <th>Nom</th>
+                  <th>Email</th>
+                  <th>Rôle</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  th:each="utilisateur : ${utilisateurs}"
+                  th:with="
                                 roleClass = ${utilisateur.role} == 'ADMIN' ? 'badge bg-danger badge-role' :
                                             ${utilisateur.role} == 'AGRICULTEUR' ? 'badge bg-success badge-role' :
                                             ${utilisateur.role} == 'ACHETEUR' ? 'badge bg-primary badge-role' :
                                             'badge bg-secondary badge-role';
-                                roleIcon = ${utilisateur.role} == 'ADMIN' ? 'bi-shield-lock' :
-                                           ${utilisateur.role} == 'AGRICULTEUR' ? 'bi-tree-fill' :
-                                           ${utilisateur.role} == 'ACHETEUR' ? 'bi-cart-fill' :
-                                           'bi-person-fill';
+                                roleIcon = ${utilisateur.role} == 'ADMIN' ? 'fas fa-user-shield' :
+                                           ${utilisateur.role} == 'AGRICULTEUR' ? 'fas fa-seedling' :
+                                           ${utilisateur.role} == 'ACHETEUR' ? 'fas fa-shopping-basket' :
+                                           'fas fa-user';
                             "
-                        th:attr="data-role=${utilisateur.role}">
-                        <td th:text="${utilisateur.nom}">Nom</td>
-                        <td th:text="${utilisateur.email}">Email</td>
-                        <td>
-                                <span th:class="${roleClass}">
-                                    <i th:class="'role-icon bi ' + ${roleIcon}"></i>
-                                    <span th:text="${utilisateur.role}">Role</span>
-                                </span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
+                  th:attr="data-role=${utilisateur.role}"
+                >
+                  <td th:text="${utilisateur.nom}">Nom</td>
+                  <td th:text="${utilisateur.email}">Email</td>
+                  <td>
+                    <span th:class="${roleClass}">
+                      <i th:class="'role-icon ' + ${roleIcon}"></i>
+                      <span th:text="${utilisateur.role}">Role</span>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
+      </div>
     </div>
-</div>
 
-<div class="container my-5" th:if="${#authentication.principal.role != 'ADMIN'}">
-    <div class="alert alert-warning text-center">
+    <div
+      class="container my-5"
+      th:if="${#authentication.principal.role != 'ADMIN'}"
+    >
+      <div class="alert alert-warning text-center">
         Vous n'avez pas accès à cette page.
+      </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    function filterRole(role) {
-        const rows = document.querySelectorAll('#usersTable tbody tr');
-        rows.forEach(row => {
-            const userRole = row.getAttribute('data-role');
-            if(role === 'ALL' || userRole === role) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function filterRole(role) {
+        const rows = document.querySelectorAll("#usersTable tbody tr");
+        rows.forEach((row) => {
+          const userRole = row.getAttribute("data-role");
+          if (role === "ALL" || userRole === role) {
+            row.style.display = "";
+          } else {
+            row.style.display = "none";
+          }
         });
-    }
-</script>
-
-</body>
+      }
+    </script>
+  </body>
 </html>

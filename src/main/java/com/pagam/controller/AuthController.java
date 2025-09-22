@@ -1,12 +1,18 @@
 package com.pagam.controller;
 
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import com.pagam.dto.RegisterRequest;
 import com.pagam.service.AuthService;
 import com.pagam.service.UtilisateurService;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequiredArgsConstructor
@@ -42,9 +48,15 @@ public class AuthController {
             @RequestParam(value = "logout", required = false) String logout,
             Model model) {
 
-        if (error != null) model.addAttribute("errorMessage", "Les identifications sont erronées.");
-        if (logout != null) model.addAttribute("successMessage", "Vous vous êtes déconnecté avec succès.");
+        if (error != null) {
+            model.addAttribute("errorMessage", "Email ou mot de passe incorrect.");
+        }
+        if (logout != null) {
+            model.addAttribute("successMessage", "Vous vous êtes déconnecté avec succès.");
+        }
 
+        // Forcer l'affichage du message d'erreur même si le template ne le détecte pas via param.error
+        model.addAttribute("forceError", error != null);
         return "login";
     }
 
@@ -68,9 +80,9 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     public String processResetPassword(@RequestParam String token,
-                                       @RequestParam String newPassword,
-                                       @RequestParam String confirmPassword,
-                                       Model model) {
+            @RequestParam String newPassword,
+            @RequestParam String confirmPassword,
+            Model model) {
         if (!newPassword.equals(confirmPassword)) {
             model.addAttribute("errorMessage", "Les mots de passe ne correspondent pas !");
             model.addAttribute("token", token);

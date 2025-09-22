@@ -1,5 +1,13 @@
 package com.pagam.service;
 
+import java.util.List;
+
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
 import com.pagam.dto.AuthRequest;
 import com.pagam.dto.AuthResponse;
 import com.pagam.dto.RegisterRequest;
@@ -7,14 +15,8 @@ import com.pagam.entity.Role;
 import com.pagam.entity.Utilisateur;
 import com.pagam.repository.UtilisateurRepository;
 import com.pagam.security.JwtService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -32,6 +34,11 @@ public class AuthService {
         // Vérifie si l’email existe déjà
         if (utilisateurRepository.findByEmail(registerRequest.getEmail()).isPresent()) {
             throw new RuntimeException("Email déjà utilisé !");
+        }
+
+        // Vérifie que les deux mots de passe sont identiques
+        if (registerRequest.getMotDePasse() == null || !registerRequest.getMotDePasse().equals(registerRequest.getConfirmMotDePasse())) {
+            throw new RuntimeException("Les mots de passe ne correspondent pas.");
         }
 
         // Crée un nouvel utilisateur

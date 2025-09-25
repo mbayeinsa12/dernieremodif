@@ -22,7 +22,6 @@ public class AuthController {
     private final AuthService authService;
     private final UtilisateurService utilisateurService;
 
-    // -------------------- Inscription --------------------
     @GetMapping("/register")
     public String showRegisterForm(Model model) {
         model.addAttribute("registerRequest", new RegisterRequest());
@@ -31,12 +30,13 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@ModelAttribute RegisterRequest registerRequest, Model model) {
-        try {
-            authService.register(registerRequest);
-            model.addAttribute("successMessage", "Compte créé avec succès ! Connectez-vous.");
-            return "login";
-        } catch (Exception e) {
-            model.addAttribute("errorMessage", e.getMessage());
+        // Appel du service d'inscription
+        var authResponse = authService.register(registerRequest);
+        if (authResponse != null && authResponse.isSuccess()) {
+            // Rediriger vers la page de connexion après inscription réussie
+            return "redirect:/auth/login";
+        } else {
+            model.addAttribute("errorMessage", "Erreur lors de l'inscription");
             return "register";
         }
     }
@@ -93,6 +93,4 @@ public class AuthController {
         model.addAttribute("successMessage", "Votre mot de passe a été réinitialisé avec succès !");
         return "login";
     }
-
-    // Spring Security gère la POST /auth/login automatiquement
 }

@@ -1,9 +1,8 @@
 package com.pagam.controller;
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-
+import com.pagam.entity.*;
+import com.pagam.service.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,20 +10,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import com.pagam.entity.Alerte;
-import com.pagam.entity.Capteur;
-import com.pagam.entity.Commande;
-import com.pagam.entity.Mesure;
-import com.pagam.entity.Produit;
-import com.pagam.entity.Role;
-import com.pagam.entity.Utilisateur;
-import com.pagam.service.AlerteService;
-import com.pagam.service.CapteurService;
-import com.pagam.service.CommandeService;
-import com.pagam.service.ProduitService;
-import com.pagam.service.UtilisateurService;
-
-import lombok.RequiredArgsConstructor;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -35,6 +23,8 @@ public class DashboardController {
     private final UtilisateurService utilisateurService;
     private final ProduitService produitService;
     private final CommandeService commandeService;
+    private final VenteService venteService;
+
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
@@ -78,6 +68,10 @@ public class DashboardController {
                         Comparator.nullsLast(String::compareToIgnoreCase)
                 ));
                 model.addAttribute("utilisateurs", utilisateurs);
+
+                // 🔥 ajouter les ventes
+                List<Vente> ventes = venteService.findAll();
+                model.addAttribute("ventes", ventes);
                 return "dashboard/admin-home"; // 🚀 Page spéciale ADMIN
             }
             case AGRICULTEUR -> {
@@ -109,7 +103,21 @@ public class DashboardController {
                 return "dashboard/decideur-home"; // 🚀 Page spéciale DECIDEUR
             }
         }
+
         return "dashboard/dashboard";
     }
 
+    @GetMapping("/admin/ventes")
+    public String ventesAdmin(Model model) {
+        List<Vente> ventes = venteService.findAllVentes(); // Toutes les ventes
+        model.addAttribute("ventes", ventes);
+        return "admin/ventes"; // le JSP/HTML ci-dessus
+    }
+
+    @GetMapping("/admin-home")
+    public String adminHome(Model model) {
+        List<Vente> ventes = venteService.findAll(); // récupère toutes les ventes
+        model.addAttribute("ventes", ventes);        // ⚠ ajouter au modèle
+        return "dashboard/admin-home";
+    }
 }

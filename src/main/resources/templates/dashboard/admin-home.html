@@ -1,230 +1,182 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin</title>
-    <!-- Bootstrap CSS -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <style>
-      /* Animation légère des cartes */
-      .card-hover:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-        transition: all 0.3s ease-in-out;
-      }
-      .badge-kpi {
-        font-size: 0.9rem;
-      }
+        body { background-color: #f8f9fa; transition: all 0.3s; }
+
+        /* KPI Cards */
+        .kpi-card {
+            height: 180px;
+            border-radius: 20px;
+            position: relative;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.4s, box-shadow 0.4s;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .kpi-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 25px 40px rgba(0,0,0,0.25);
+        }
+        .kpi-icon {
+            font-size: 3rem;
+            transition: transform 0.3s;
+            animation: float 3s ease-in-out infinite;
+        }
+        .kpi-card:hover .kpi-icon {
+            transform: scale(1.3) rotate(15deg);
+        }
+        @keyframes float { 0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);} }
+
+        .badge-kpi {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            background-color: #fff;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0%{transform:scale(1);}50%{transform:scale(1.2);}100%{transform:scale(1);} }
+
+        .card-gradient-primary { background: linear-gradient(135deg, #4facfe, #00f2fe); color: #fff; }
+        .card-gradient-success { background: linear-gradient(135deg, #43e97b, #38f9d7); color: #fff; }
+        .card-gradient-warning { background: linear-gradient(135deg, #fddb92, #d1fdff); color: #333; }
+        .card-gradient-danger  { background: linear-gradient(135deg, #f857a6, #ff5858); color: #fff; }
+        .card-gradient-secondary { background: linear-gradient(135deg, #cfd9df, #e2ebf0); color: #333; }
+
+        .kpi-description { font-size: 0.9rem; margin-top: 5px; opacity: 0.85; }
     </style>
-  </head>
-  <body class="bg-light">
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
-      <div class="container-fluid">
-        <a class="navbar-brand fw-bold text-success" href="#"
-          ><i class="fas fa-tractor me-2"></i>Dashboard Admin</a
-        >
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">📊 Dashboard Admin</a>
         <div class="d-flex align-items-center gap-3">
-          <!-- Dark mode toggle -->
-          <button id="darkModeToggle" class="btn btn-outline-secondary btn-sm">
-            🌙
-          </button>
-
-          <!-- Menu bouton -->
-          <div class="dropdown">
-            <button
-              class="btn btn-light btn-sm"
-              type="button"
-              id="menuBtn"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              <i class="fas fa-ellipsis-v"></i>
-            </button>
-            <ul
-              class="dropdown-menu dropdown-menu-end"
-              aria-labelledby="menuBtn"
-            >
-              <li>
-                <a class="dropdown-item" href="/dashboard"
-                  ><i class="fas fa-home me-2 text-success"></i>Accueil</a
-                >
-              </li>
-              <li>
-                <a class="dropdown-item" href="/utilisateurs"
-                  ><i class="fas fa-users me-2 text-success"></i>Utilisateurs</a
-                >
-              </li>
-              <li>
-                <a class="dropdown-item" href="/capteurs"
-                  ><i class="fas fa-satellite-dish me-2 text-success"></i
-                  >Capteurs</a
-                >
-              </li>
-              <li>
-                <a class="dropdown-item" href="/produits"
-                  ><i class="fas fa-apple-alt me-2 text-success"></i>Produits</a
-                >
-              </li>
-              <li>
-                <a class="dropdown-item" href="/commandes"
-                  ><i class="fas fa-shopping-cart me-2 text-success"></i
-                  >Commandes</a
-                >
-              </li>
-              <li>
-                <a class="dropdown-item" href="/alertes"
-                  ><i class="fas fa-exclamation-triangle me-2 text-danger"></i
-                  >Alertes</a
-                >
-              </li>
-              <li><hr class="dropdown-divider" /></li>
-              <li>
-                <form th:action="@{/auth/logout}" method="post">
-                  <button class="dropdown-item text-danger">
-                    <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
-                  </button>
-                </form>
-              </li>
-            </ul>
-          </div>
+            <button id="darkModeToggle" class="btn btn-outline-light btn-sm">🌙</button>
+            <a href="/auth/logout" class="btn btn-outline-light btn-sm">Déconnexion</a>
         </div>
-      </div>
-    </nav>
+    </div>
+</nav>
 
-    <!-- Contenu principal -->
-    <main class="container mt-4">
-      <!-- KPI Cards -->
-      <div id="kpiCards" class="row g-4"></div>
+<main class="container">
 
-      <!-- Graphiques -->
-      <div class="card mt-4 shadow-sm">
-        <div class="card-body">
-          <h5 class="card-title">Statistiques Globales</h5>
-          <canvas id="mainChart" height="150"></canvas>
-        </div>
-      </div>
-    </main>
+    <!-- Titre -->
+    <div class="mb-4 text-center">
+        <h1 class="fw-bold">Bienvenue, Administrateur 👋</h1>
+        <p class="text-muted">Voici un aperçu des indicateurs clés de votre plateforme</p>
+    </div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <script>
-      // 🌙 Dark Mode
-      function toggleDarkMode(btn) {
-        const body = document.body;
-        body.classList.toggle("bg-dark");
-        body.classList.toggle("text-light");
-        localStorage.setItem(
-          "theme",
-          body.classList.contains("bg-dark") ? "dark" : "light"
-        );
-        if (btn)
-          btn.textContent = body.classList.contains("bg-dark") ? "☀️" : "🌙";
-      }
-
-      const toggleBtn = document.getElementById("darkModeToggle");
-      toggleBtn.addEventListener("click", () => toggleDarkMode(toggleBtn));
-
-      if (localStorage.getItem("theme") === "dark") {
-        document.body.classList.add("bg-dark", "text-light");
-        toggleBtn.textContent = "☀️";
-      }
-
-      // 📊 KPI Cards cliquables
-      const kpiData = [
-        {
-          title: "Utilisateurs",
-          value: 120,
-          color: "primary",
-          icon: "users",
-          link: "/utilisateurs",
-          fa: "fa-users",
-        },
-        {
-          title: "Capteurs",
-          value: 45,
-          color: "success",
-          icon: "satellite-dish",
-          link: "/capteurs",
-          fa: "fa-satellite-dish",
-        },
-        {
-          title: "Produits",
-          value: 230,
-          color: "warning",
-          icon: "apple-alt",
-          link: "/produits",
-          fa: "fa-apple-alt",
-        },
-        {
-          title: "Commandes",
-          value: 85,
-          color: "danger",
-          icon: "shopping-cart",
-          link: "/commandes",
-          fa: "fa-shopping-cart",
-        },
-        {
-          title: "Alertes",
-          value: 12,
-          color: "secondary",
-          icon: "exclamation-triangle",
-          link: "/alertes",
-          fa: "fa-exclamation-triangle",
-        },
-      ];
-
-      const kpiCards = document.getElementById("kpiCards");
-      kpiData.forEach((kpi) => {
-        const col = document.createElement("div");
-        col.className = "col-12 col-md-6 col-lg-4";
-
-        // Carte cliquable
-        col.innerHTML = `
-            <a href="${kpi.link}" class="text-decoration-none">
-                <div class="card card-hover shadow-sm text-center border-${kpi.color}">
+    <!-- KPI Cards -->
+    <div class="row g-4" id="kpiCards">
+        <!-- Utilisateurs -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <a href="/utilisateurs" class="text-decoration-none">
+                <div class="card kpi-card card-gradient-primary shadow-sm">
                     <div class="card-body">
-                        <i class="fas ${kpi.fa} display-4 text-${kpi.color} mb-2"></i>
-                        <h5 class="card-title">${kpi.title}</h5>
-                        <span class="badge bg-${kpi.color} badge-kpi">${kpi.value}</span>
+                        <i class="bi bi-people kpi-icon mb-2"></i>
+                        <h5>Utilisateurs</h5>
+                        <p class="kpi-description">Voir et gérer tous les utilisateurs</p>
+                        <span class="badge badge-kpi" th:text="${nbUtilisateurs}">0</span>
                     </div>
                 </div>
             </a>
-        `;
-        kpiCards.appendChild(col);
-      });
+        </div>
 
-      // 📈 Chart
-      const ctx = document.getElementById("mainChart");
-      new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: kpiData.map((k) => k.title),
-          datasets: [
-            {
-              label: "Valeurs",
-              data: kpiData.map((k) => k.value),
-              backgroundColor: kpiData.map((k) => `var(--bs-${k.color})`),
-              borderRadius: 5,
-            },
-          ],
-        },
-        options: {
-          plugins: { legend: { display: false } },
-          responsive: true,
-          scales: { y: { beginAtZero: true } },
-        },
-      });
-    </script>
-  </body>
+        <!-- Capteurs -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <a href="/capteurs" class="text-decoration-none">
+                <div class="card kpi-card card-gradient-success shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-satellite kpi-icon mb-2"></i>
+                        <h5>Capteurs</h5>
+                        <p class="kpi-description">Suivre l’état des capteurs</p>
+                        <span class="badge badge-kpi" th:text="${nbCapteurs}">0</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Produits -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <a href="/produits" class="text-decoration-none">
+                <div class="card kpi-card card-gradient-warning shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-box-seam kpi-icon mb-2"></i>
+                        <h5>Produits</h5>
+                        <p class="kpi-description">Gérer les produits disponibles</p>
+                        <span class="badge badge-kpi" th:text="${nbProduits}">0</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Commandes -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <a href="/commandes" class="text-decoration-none">
+                <div class="card kpi-card card-gradient-danger shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-cart kpi-icon mb-2"></i>
+                        <h5>Commandes</h5>
+                        <p class="kpi-description">Suivre les commandes en cours</p>
+                        <span class="badge badge-kpi" th:text="${nbCommandes}">0</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Alertes -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <a href="/alertes" class="text-decoration-none">
+                <div class="card kpi-card card-gradient-secondary shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-exclamation-triangle kpi-icon mb-2"></i>
+                        <h5>Alertes</h5>
+                        <p class="kpi-description">Consulter les alertes importantes</p>
+                        <span class="badge badge-kpi" th:text="${nbAlertes}">0</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Ventes -->
+        <div class="col-12 col-md-6 col-lg-4" th:each="vente : ${ventes}">
+            <a th:href="@{'/ventes/modifier/' + ${vente.id}}" class="text-decoration-none">
+                <div class="card kpi-card card-gradient-warning shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-cart3 kpi-icon mb-2"></i>
+                        <h5 th:text="${vente.produit.nom}">Produit</h5>
+                        <p class="kpi-description">
+                            Quantité : <span th:text="${vente.quantite}">0</span><br>
+                            Agriculteur : <span th:text="${vente.agriculteur.nom}">Nom</span><br>
+                            Date : <span th:text="${@venteService.formatDate(vente.dateVente)}">dd/MM/yyyy</span>
+                        </p>
+                        <span class="badge badge-kpi" th:text="${vente.id}">ID</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+</main>
+
+<footer class="bg-primary text-white text-center py-3 mt-5">
+    <p class="mb-0">© 2025 - Plateforme Agricole - Dashboard Admin</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>

@@ -94,7 +94,10 @@
   <body>
     <div class="login-card text-center">
       <!-- Affichage du message d'erreur si la connexion échoue -->
-      <div th:if="${param.error} || ${forceError}" class="alert alert-danger">
+      <div
+        th:if="${param.error} ? ${param.error} : ${forceError}"
+        class="alert alert-danger"
+      >
         <span th:text="${errorMessage}">Email ou mot de passe incorrect.</span>
       </div>
       <div class="text-center mb-4">
@@ -121,33 +124,54 @@
       ></div>
 
       <div class="alert alert-success mt-4">
-      <form th:action="@{/auth/login}" method="post">
-        <div class="mb-3">
-          <label class="form-label text-start w-100">Email :</label>
-          <div class="input-group">
-            <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
-            <input type="text" name="email" class="form-control" placeholder="Entrez votre email" required />
+        <form th:action="@{/auth/login}" method="post">
+          <div class="mb-3">
+            <label class="form-label text-start w-100">Email :</label>
+            <div class="input-group">
+              <span class="input-group-text"
+                ><i class="bi bi-envelope-fill"></i
+              ></span>
+              <input
+                type="text"
+                name="email"
+                class="form-control"
+                placeholder="Entrez votre email"
+                required
+              />
+            </div>
           </div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label text-start w-100">Mot de passe :</label>
-          <div class="input-group">
-            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-            <input type="password" name="motDePasse" class="form-control" placeholder="Entrez votre mot de passe" required />
+          <div class="mb-3">
+            <label class="form-label text-start w-100">Mot de passe :</label>
+            <div class="input-group">
+              <span class="input-group-text"
+                ><i class="bi bi-lock-fill"></i
+              ></span>
+              <input
+                type="password"
+                name="motDePasse"
+                class="form-control"
+                placeholder="Entrez votre mot de passe"
+                required
+              />
+            </div>
           </div>
-        </div>
-        <button type="submit" class="btn btn-login w-100 text-white shadow-sm">
-          <i class="fas fa-sign-in-alt me-2"></i> Connexion
-        </button>
-      </form>
+          <button
+            type="submit"
+            class="btn btn-login w-100 text-white shadow-sm"
+          >
+            <i class="fas fa-sign-in-alt me-2"></i> Connexion
+          </button>
+        </form>
 
-      <p class="mt-4">
-        <i class="fas fa-user-plus text-success me-1"></i> Pas encore de compte ?
-        <a th:href="@{/auth/register}">Inscrivez-vous</a>
-      </p>
+        <p class="mt-4">
+          <i class="fas fa-user-plus text-success me-1"></i> Pas encore de
+          compte ?
+          <a th:href="@{/auth/register}">Inscrivez-vous</a>
+        </p>
+      </div>
+
+      <!-- Bootstrap JS -->
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </div>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

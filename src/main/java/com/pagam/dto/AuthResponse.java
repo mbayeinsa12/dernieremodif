@@ -19,4 +19,8 @@ public class AuthResponse {
     public AuthResponse(String token) {
         this.token = token;
     }
+
+    public boolean isSuccess() {
+        return token != null && !token.isEmpty();
+    }
 }
